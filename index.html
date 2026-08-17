@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="assets/path.svg">
+    <title>Skypilot</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #007AFF;
+            --secondary: #5856D6;
+            --success: #34C759;
+            --warning: #FF9500;
+            --danger: #FF3B30;
+            --dark: #1C1C1E;
+            --gray: #8E8E93;
+            --light-gray: #C7C7CC;
+            --background: #F2F2F7;
+            --card-bg: rgba(255, 255, 255, 0.72);
+            --glass-bg: rgba(255, 255, 255, 0.68);
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            --max-width: 1200px;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', sans-serif;
+            color: var(--dark);
+            line-height: 1.47059;
+            letter-spacing: -0.022em;
+            background: var(--background);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Hero Section */
+        .hero {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: drift 20s linear infinite;
+            opacity: 0.3;
+        }
+
+        @keyframes drift {
+            0% { transform: translate(-50%, -50%); }
+            100% { transform: translate(0%, 0%); }
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            padding: 2rem;
+            max-width: 900px;
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            animation: fadeInUp 1s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            font-size: 4rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.05em;
+            line-height: 1.1;
+        }
+
+        .subtitle {
+            font-size: 1.5rem;
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 400;
+            margin-bottom: 2rem;
+        }
+
+        .authors {
+            font-size: 1.125rem;
+            color: rgba(255, 255, 255, 0.95);
+            margin-bottom: 0.75rem;
+        }
+
+        .institution {
+            font-size: 1rem;
+            color: rgba(255, 255, 255, 0.85);
+            font-weight: 300;
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: bounce 2s infinite;
+            color: white;
+            font-size: 2rem;
+            opacity: 0.7;
+            cursor: pointer;
+            z-index: 2;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateX(-50%) translateY(0); }
+            40% { transform: translateX(-50%) translateY(-10px); }
+            60% { transform: translateX(-50%) translateY(-5px); }
+        }
+
+        /* Main Content Wrapper */
+        .content-wrapper {
+            position: relative;
+            margin-top: 100vh;
+            background: var(--background);
+            z-index: 50;
+            min-height: 100vh;
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 100;
+            background: transparent;
+            backdrop-filter: none;
+            transition: all 0.3s ease;
+        }
+
+        nav.scrolled {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-content {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .nav-links {
+            display: flex;
+            justify-content: center;
+            gap: 0;
+            padding: 0;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+
+        .nav-links::-webkit-scrollbar {
+            display: none;
+        }
+
+        .nav-links a {
+            position: relative;
+            padding: 1rem 1.5rem;
+            color: var(--gray);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        .nav-links a.active {
+            color: var(--primary);
+        }
+
+        .nav-links a.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 1.5rem;
+            right: 1.5rem;
+            height: 3px;
+            background: var(--primary);
+            border-radius: 3px 3px 0 0;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { width: 0; }
+            to { width: calc(100% - 3rem); }
+        }
+
+        /* Main Content */
+        .container {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 4rem 2rem;
+            position: relative;
+            background: var(--background);
+            z-index: 10;
+        }
+
+        section {
+            margin-bottom: 6rem;
+            opacity: 0;
+            animation: fadeIn 0.6s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        h2 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            letter-spacing: -0.04em;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .section-subtitle {
+            font-size: 1.25rem;
+            color: var(--gray);
+            margin-bottom: 3rem;
+            font-weight: 400;
+        }
+
+        h3 {
+            font-size: 2rem;
+            font-weight: 600;
+            margin: 3rem 0 1.5rem;
+            color: var(--dark);
+        }
+
+        p {
+            font-size: 1.0625rem;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+            color: var(--dark);
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 2rem;
+            border: 1px solid rgba(0, 0, 0, 0.04);
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 48px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Abstract Card */
+        .abstract-card {
+            background: linear-gradient(135deg, var(--card-bg) 0%, rgba(255, 255, 255, 0.9) 100%);
+            margin-bottom: 3rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .abstract-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, var(--primary) 0%, transparent 70%);
+            opacity: 0.05;
+            animation: rotate 30s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Buttons */
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-top: 2rem;
+        }
+
+        .button {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.875rem 1.75rem;
+            border-radius: 980px;
+            font-weight: 500;
+            font-size: 1rem;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .button-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .button-primary:hover {
+            background: #0051D5;
+            transform: scale(1.05);
+        }
+
+        .button-secondary {
+            background: var(--card-bg);
+            color: var(--primary);
+            backdrop-filter: blur(20px);
+            border: 2px solid var(--primary);
+        }
+
+        .button-secondary:hover {
+            background: var(--primary);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        /* Figure Container */
+        .figure {
+            margin: 3rem 0;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+        }
+
+        .figure:hover {
+            transform: scale(1.02);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+        }
+
+        .figure img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .figure-caption {
+            padding: 1.5rem;
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            font-size: 0.9375rem;
+            color: var(--gray);
+            text-align: center;
+        }
+
+        /* Image Slider */
+        .image-slider {
+            position: relative;
+            width: 100%;
+            overflow: hidden;
+            background: #f8f9fa;
+            border-radius: 20px 20px 0 0;
+            min-height: 600px;
+        }
+
+        .slider-container {
+            display: flex;
+            transition: transform 0.5s ease;
+            height: 600px;
+        }
+
+        .slider-image {
+            min-width: 100%;
+            height: 100%;
+            object-fit: contain;
+            background: #f8f9fa;
+        }
+
+        .slider-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            border: none;
+            padding: 1rem 1.5rem;
+            font-size: 2rem;
+            cursor: pointer;
+            border-radius: 10px;
+            z-index: 10;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .slider-btn:hover {
+            background: rgba(0, 0, 0, 0.8);
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .slider-btn.prev {
+            left: 20px;
+        }
+
+        .slider-btn.next {
+            right: 20px;
+        }
+
+        .slider-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .slider-btn:disabled:hover {
+            transform: translateY(-50%);
+        }
+
+        .slider-dots {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            padding: 1rem;
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+        }
+
+        .dot {
+            height: 10px;
+            width: 10px;
+            background-color: #bbb;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .dot.active {
+            background-color: var(--primary);
+            width: 30px;
+            border-radius: 5px;
+        }
+
+        .dot:hover:not(.active) {
+            background-color: #888;
+            transform: scale(1.2);
+        }
+
+        /* Thumbnail Preview */
+        .slider-thumbnails {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(10px);
+            flex-wrap: wrap;
+        }
+
+        .thumbnail {
+            width: 80px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 8px;
+            cursor: pointer;
+            opacity: 0.6;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .thumbnail.active {
+            opacity: 1;
+            border-color: var(--primary);
+            transform: scale(1.1);
+        }
+
+        .thumbnail:hover:not(.active) {
+            opacity: 0.8;
+            transform: scale(1.05);
+        }
+
+        /* Method Cards */
+        .method-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin: 3rem 0;
+        }
+
+        .method-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 2rem;
+            text-align: center;
+            border: 1px solid rgba(0, 0, 0, 0.04);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .method-card:hover {
+            transform: translateY(-10px) scale(1.05);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+        }
+
+        .method-number {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 1.5rem;
+            border-radius: 20px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .method-card:hover .method-number {
+            background: white;
+            color: var(--primary);
+        }
+
+        /* Results Grid */
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin: 3rem 0;
+        }
+
+        .result-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid rgba(0, 0, 0, 0.04);
+            transition: all 0.3s ease;
+        }
+
+        .result-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .result-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .result-card-content {
+            padding: 1.5rem;
+        }
+
+        .result-card h4 {
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+        }
+
+        /* Code Block */
+        .code-block {
+            background: #1C1C1E;
+            color: #FFFFFF;
+            padding: 2rem;
+            border-radius: 20px;
+            overflow-x: auto;
+            font-family: 'SF Mono', Monaco, monospace;
+            font-size: 0.875rem;
+            line-height: 1.6;
+            box-shadow: var(--shadow);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+
+            h2 {
+                font-size: 2rem;
+            }
+
+            .nav-links {
+                justify-content: flex-start;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .button {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .hero-content {
+                border-radius: 20px;
+            }
+
+            .slider-image {
+                height: 400px;
+            }
+
+            .slider-container {
+        height: 250px;
+    }
+    
+    .image-slider {
+        min-height: 250px;
+    }
+    
+        }
+    </style>
+</head>
+<body>
+
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Skypilot: Fine-Tuning LLM with Physical Grounding for AAV Coverage Search</h1>
+            <div class="authors">Zhongkai Chen¹<sup>†</sup> · Yihao Sun¹<sup>†</sup> · Chao Yan² · Han Zhou¹ ·Xiaojia Xiang¹· Jie Jiang³</div>
+            <div class="institution">¹College of Intelligence Science and Technology,
+                National University of Defense Technology </br> ²College of Automation Engineering, Nanjing University of Aeronautics and Astronautics</br>  ³China Academy of Launch Vehicle Technology</br> <sup>†</sup>Zhongkai Chen and Yihao Sun contributed equally to this work.</div>
+        </div>
+        <div class="scroll-indicator" onclick="document.getElementById('content').scrollIntoView({behavior: 'smooth'})">↓</div>
+    </section>
+
+
+    <nav>
+        <div class="nav-content">
+            <div class="nav-links">
+                <a href="#abstract" class="nav-link">Abstract</a>
+                <a href="#method" class="nav-link">Method</a>
+                <a href="#results" class="nav-link">Results</a>
+                <a href="#code" class="nav-link">Code</a>
+            </div>
+        </div>
+    </nav>
+
+
+
+    <div class="content-wrapper">
+        <div class="container" id="content">
+        <section id="abstract">
+            <h2>Abstract</h2>
+            
+            <div class="abstract-card card">
+                <p>
+                    Autonomous aerial vehicles (AAVs) have played a pivotal role in coverage operations and search missions. Recent advances in large language models (LLMs) offer promising opportunities to augment AAV intelligence. These advances help address complex challenges like area coverage optimization, dynamic path planning, and adaptive decision-making.
+                    However, the absence of physical grounding in LLMs leads to hallucination and reproducibility problems in spatial reasoning and decision-making.
+                    To tackle these issues, we present Skypilot, an LLM-enhanced two-stage framework that grounds language models in physical reality by integrating monte carlo tree search (MCTS). In the first stage, we introduce a diversified action space that encompasses generate, regenerate, fine-tune, and evaluate operations, coupled with physics-informed reward functions to ensure trajectory feasibility. In the second stage, we fine-tune Qwen3-4B on 23,000 MCTS-generated samples, achieving substantial inference acceleration while maintaining solution quality. Extensive
+                    numerical simulations and real-world flight experiments validate the efficiency and superiority of our proposed approach.
+                </p>
+                <p>
+                    <strong>Keywords:</strong> Coverage search, LLM, Monte carlo tree search, Physical grounding.
+                </p>
+            </div>
+
+            <div class="button-group">
+                <a href="#" class="button button-secondary">
+                    💻 GitHub Code
+                </a>
+                <a href="https://youtu.be/_SEGjsGqFrU" class="button button-secondary" target="_blank">
+                    🎬 Demo Video
+                </a>
+            </div>
+        </section>
+
+        <section id="method">
+            <h2>Method</h2>
+            
+            <div class="figure">
+                <div class="image-slider">
+                    <button class="slider-btn prev" onclick="changeSlide(-1)" id="prevBtn">‹</button>
+                    <div class="slider-container" id="sliderContainer">
+                        <img class="slider-image" src="assets/framework.svg" alt="Skypilot Framework" data-caption="The workflow of Skypilot.">
+                        <img class="slider-image" src="assets/mcts.svg" alt="MCTS" data-caption="Monte Carlo Tree Search process for LLM-based trajectory generation.">
+                    </div>
+                    <button class="slider-btn next" onclick="changeSlide(1)" id="nextBtn">›</button>
+                </div>
+                
+                <!-- 点状指示器 -->
+                <div class="slider-dots" id="sliderDots">
+                    <span class="dot active" onclick="currentSlide(1)"></span>
+                    <span class="dot" onclick="currentSlide(2)"></span>
+                </div>
+                
+                
+            <div class="figure-caption">
+                <strong>Figure <span id="methodFigureNum">1</span>:</strong> <span id="slideCaption">The workflow of Skypilot.</span>
+                <span style="float: right; color: var(--gray);">
+                    <span id="currentSlideNum">1</span> / <span id="totalSlides">2</span>
+                </span>
+            </div>
+
+            <h3>Pipeline Overview</h3>
+            <div class="method-grid">
+                <div class="method-card">
+                    <div class="method-number">1</div>
+                    <h4>Radar-Based Localization</h4>
+                    <!-- <p>Advanced data preparation techniques</p> -->
+                </div>
+                <div class="method-card">
+                    <div class="method-number">2</div>
+                    <h4>Monte Carlo Tree Search</h4>
+                    <!-- <p>Novel neural architecture design</p> -->
+                </div>
+                <div class="method-card">
+                    <div class="method-number">3</div>
+                    <h4>Full Parameter Fine-tuning</h4>
+                    <!-- <p>Efficient training strategy</p> -->
+                </div>
+                <div class="method-card">
+                    <div class="method-number">4</div>
+                    <h4>Deployment</h4>
+                    <!-- <p>Production-ready implementation</p> -->
+                </div>
+            </div>
+
+        </section>
+
+        <section id="results">
+            <h2>Results</h2>
+            <!-- <p class="section-subtitle">Experimental validation and performance</p> -->
+            
+            <!-- Results 部分的图片轮播 -->
+            <div class="figure">
+                <div class="image-slider">
+                    <button class="slider-btn prev" onclick="changeResultSlide(-1)" id="resultPrevBtn">‹</button>
+                    <div class="slider-container" id="resultSliderContainer">
+                        <img class="slider-image" src="assets/indoor.svg" alt="Indoor Experiment" data-caption=" Indoor coverage search experiments.">
+                        <img class="slider-image" src="assets/outdoor.svg" alt="Outdoor Experiment" data-caption=" Outdoor coverage search experiments.">
+                        <img class="slider-image" src="assets/ablation.svg" alt="Ablation Experiment" data-caption=" Ablation study results of different LLM-based planners in dense obstacle environments.">
+                    </div>
+                    <button class="slider-btn next" onclick="changeResultSlide(1)" id="resultNextBtn">›</button>
+                </div>
+                
+                <div class="slider-dots" id="resultSliderDots">
+                    <span class="dot active" onclick="currentResultSlide(1)"></span>
+                    <span class="dot" onclick="currentResultSlide(2)"></span>
+                    <span class="dot" onclick="currentResultSlide(3)"></span>
+                </div>
+                
+
+                <div class="figure-caption">
+                    <strong>Figure <span id="resultFigureNum">1</span>:</strong> <span id="resultSlideCaption">Indoor coverage search experiments.</span>
+                    <span style="float: right; color: var(--gray);">
+                        <span id="currentResultSlideNum">1</span> / <span id="totalResultSlides">3</span>
+                    </span>
+                </div>
+
+            </div>
+
+
+
+
+            <h3>Flight Video</h3>
+<div class="figure">
+    <div class="video-wrapper" style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 20px;">
+        <iframe 
+            src="https://www.youtube.com/embed/_SEGjsGqFrU" 
+            style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0;"
+            title="Flight Video"
+            frameborder="0" 
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+            allowfullscreen>
+        </iframe>
+    </div>
+    <div class="figure-caption">
+        SkyPilot deployment - indoor and outdoor flight experiments.
+    </div>
+</div>
+
+        </section>
+
+        <section id="code">
+            <h2>Code</h2>
+            <p class="section-subtitle">Code is coming soon.</p>
+            
+
+            <div class="button-group">
+                <a href="#" class="button button-primary">
+                    View on GitHub
+                </a>
+            </div>
+        </section>
+    </div>
+    </div>
+
+    <script>
+        // Smooth scrolling for navigation
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href').substring(1);
+                const target = document.getElementById(targetId);
+                if (target) {
+                    const navHeight = 70; // 导航栏高度
+                    const targetPosition = target.getBoundingClientRect().top + window.pageYOffset - navHeight;
+                    window.scrollTo({
+                        top: targetPosition,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+
+        // Change navigation style on scroll
+        window.addEventListener('scroll', () => {
+            const nav = document.querySelector('nav');
+            if (window.scrollY > 100) {
+                nav.classList.add('scrolled');
+            } else {
+                nav.classList.remove('scrolled');
+            }
+        });
+
+        // Active navigation on scroll
+        const observerOptions = {
+            root: null,
+            rootMargin: '-20% 0px -70% 0px',
+            threshold: 0
+        };
+
+        const navLinks = document.querySelectorAll('.nav-link');
+        const sections = document.querySelectorAll('section[id]');
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const id = entry.target.getAttribute('id');
+                    navLinks.forEach(link => {
+                        link.classList.remove('active');
+                        if (link.getAttribute('href') === `#${id}`) {
+                            link.classList.add('active');
+                        }
+                    });
+                }
+            });
+        }, observerOptions);
+
+        sections.forEach(section => {
+            observer.observe(section);
+        });
+
+        // Image Slider
+        let slideIndex = 1;
+        let isSliding = false;
+        let autoPlayInterval;
+        
+        // Initialize slider
+        window.addEventListener('DOMContentLoaded', () => {
+            showSlide(1);
+            startAutoPlay();
+        });
+
+        function changeSlide(n) {
+            if (isSliding) return;
+            showSlide(slideIndex += n);
+        }
+
+        function currentSlide(n) {
+            if (isSliding) return;
+            showSlide(slideIndex = n);
+            // Reset autoplay when user manually selects
+            stopAutoPlay();
+            startAutoPlay();
+        }
+
+        function showSlide(n) {
+            isSliding = true;
+            const container = document.getElementById('sliderContainer');
+            const slides = container?.getElementsByClassName('slider-image');
+            const dots = document.getElementsByClassName('dot');
+            const thumbnails = document.getElementsByClassName('thumbnail');
+            const totalSlidesEl = document.getElementById('totalSlides');
+            const currentSlideNumEl = document.getElementById('currentSlideNum');
+            const captionEl = document.getElementById('slideCaption');
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            
+            if (!slides || slides.length === 0) {
+                isSliding = false;
+                return;
+            }
+            
+            const totalSlides = slides.length;
+            
+            // Handle wrap around
+            if (n > totalSlides) { 
+                slideIndex = 1;
+            } else if (n < 1) { 
+                slideIndex = totalSlides;
+            } else {
+                slideIndex = n;
+            }
+            
+            // Update slider position
+            const offset = (slideIndex - 1) * -100;
+            if (container) {
+                container.style.transform = `translateX(${offset}%)`;
+            }
+            
+            // Update dots
+            for (let i = 0; i < dots.length; i++) {
+                dots[i].classList.remove('active');
+            }
+            if (dots[slideIndex - 1]) {
+                dots[slideIndex - 1].classList.add('active');
+            }
+            
+
+            // Update thumbnails if they exist
+            for (let i = 0; i < thumbnails.length; i++) {
+                thumbnails[i].classList.remove('active');
+            }
+            if (thumbnails[slideIndex - 1]) {
+                thumbnails[slideIndex - 1].classList.add('active');
+            }
+            
+            // Update caption
+            if (slides[slideIndex - 1] && captionEl) {
+                const caption = slides[slideIndex - 1].getAttribute('data-caption');
+                if (caption) {
+                    captionEl.textContent = caption;
+                }
+            }
+
+            const figureNumEl = document.getElementById('methodFigureNum');
+            if (figureNumEl) {
+                figureNumEl.textContent = slideIndex;
+            }
+
+            
+            // Update slide counter
+            if (currentSlideNumEl) currentSlideNumEl.textContent = slideIndex;
+            if (totalSlidesEl) totalSlidesEl.textContent = totalSlides;
+            
+            // Update button states
+            if (prevBtn) prevBtn.disabled = false;
+            if (nextBtn) nextBtn.disabled = false;
+            
+            setTimeout(() => {
+                isSliding = false;
+            }, 500);
+        }
+
+        // Auto-play functionality
+        function startAutoPlay() {
+            autoPlayInterval = setInterval(() => {
+                changeSlide(1);
+            }, 5000); // Change slide every 5 seconds
+        }
+
+        function stopAutoPlay() {
+            if (autoPlayInterval) {
+                clearInterval(autoPlayInterval);
+            }
+        }
+
+        // Pause autoplay on hover
+        const sliderElement = document.querySelector('.image-slider');
+        if (sliderElement) {
+            sliderElement.addEventListener('mouseenter', stopAutoPlay);
+            sliderElement.addEventListener('mouseleave', startAutoPlay);
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            const slider = document.querySelector('.image-slider');
+            if (slider && slider.getBoundingClientRect().top < window.innerHeight && 
+                slider.getBoundingClientRect().bottom > 0) {
+                if (e.key === 'ArrowLeft') {
+                    changeSlide(-1);
+                } else if (e.key === 'ArrowRight') {
+                    changeSlide(1);
+                }
+            }
+        });
+
+        // Touch/swipe support for mobile
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        const sliderContainer = document.getElementById('sliderContainer');
+        if (sliderContainer) {
+            sliderContainer.addEventListener('touchstart', (e) => {
+                touchStartX = e.changedTouches[0].screenX;
+            }, false);
+
+            sliderContainer.addEventListener('touchend', (e) => {
+                touchEndX = e.changedTouches[0].screenX;
+                handleSwipe();
+            }, false);
+        }
+
+        function handleSwipe() {
+            if (touchEndX < touchStartX - 50) {
+                changeSlide(1); // Swipe left, next slide
+            }
+            if (touchEndX > touchStartX + 50) {
+                changeSlide(-1); // Swipe right, previous slide
+            }
+        }
+
+        // Parallax effect on scroll
+        let ticking = false;
+        function updateParallax() {
+            const scrolled = window.pageYOffset;
+            const parallax = document.querySelector('.hero');
+            if (parallax) {
+                const speed = 0.5;
+                parallax.style.transform = `translateY(${scrolled * speed}px)`;
+            }
+            ticking = false;
+        }
+
+        function requestTick() {
+            if (!ticking) {
+                window.requestAnimationFrame(updateParallax);
+                ticking = true;
+            }
+        }
+
+        window.addEventListener('scroll', requestTick);
+
+        // Fade in elements on scroll
+        const fadeElements = document.querySelectorAll('section');
+        const fadeInOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -100px 0px'
+        };
+
+        const fadeInObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.animation = 'fadeIn 0.8s ease-out forwards';
+                    fadeInObserver.unobserve(entry.target);
+                }
+            });
+        }, fadeInOptions);
+
+        // Results Section Image Slider
+        let resultSlideIndex = 1;
+        let isResultSliding = false;
+        let resultAutoPlayInterval;
+
+        function changeResultSlide(n) {
+            if (isResultSliding) return;
+            showResultSlide(resultSlideIndex += n);
+        }
+
+        function currentResultSlide(n) {
+            if (isResultSliding) return;
+            showResultSlide(resultSlideIndex = n);
+            // Reset autoplay
+            stopResultAutoPlay();
+            startResultAutoPlay();
+        }
+
+        function showResultSlide(n) {
+            isResultSliding = true;
+            const container = document.getElementById('resultSliderContainer');
+            const slides = container?.getElementsByClassName('slider-image');
+            const dots = document.getElementById('resultSliderDots')?.getElementsByClassName('dot');
+            const currentSlideNumEl = document.getElementById('currentResultSlideNum');
+            const totalSlidesEl = document.getElementById('totalResultSlides');
+            const captionEl = document.getElementById('resultSlideCaption');
+            
+            if (!slides || slides.length === 0) {
+                isResultSliding = false;
+                return;
+            }
+            
+            const totalSlides = slides.length;
+            
+            // Handle wrap around
+            if (n > totalSlides) { 
+                resultSlideIndex = 1;
+            } else if (n < 1) { 
+                resultSlideIndex = totalSlides;
+            } else {
+                resultSlideIndex = n;
+            }
+            
+            // Update slider position
+            const offset = (resultSlideIndex - 1) * -100;
+            if (container) {
+                container.style.transform = `translateX(${offset}%)`;
+            }
+            
+            // Update dots
+            if (dots) {
+                for (let i = 0; i < dots.length; i++) {
+                    dots[i].classList.remove('active');
+                }
+                if (dots[resultSlideIndex - 1]) {
+                    dots[resultSlideIndex - 1].classList.add('active');
+                }
+            }
+            
+            // Update caption
+            if (slides[resultSlideIndex - 1] && captionEl) {
+                const caption = slides[resultSlideIndex - 1].getAttribute('data-caption');
+                if (caption) {
+                    captionEl.textContent = caption;
+                }
+            }
+
+            const figureNumEl = document.getElementById('resultFigureNum');
+            if (figureNumEl) {
+                figureNumEl.textContent = resultSlideIndex;
+            }
+            
+            // Update slide counter
+            if (currentSlideNumEl) currentSlideNumEl.textContent = resultSlideIndex;
+            if (totalSlidesEl) totalSlidesEl.textContent = totalSlides;
+            
+            setTimeout(() => {
+                isResultSliding = false;
+            }, 500);
+        }
+
+        // Auto-play for results slider
+        function startResultAutoPlay() {
+            resultAutoPlayInterval = setInterval(() => {
+                changeResultSlide(1);
+            }, 5000);
+        }
+
+        function stopResultAutoPlay() {
+            if (resultAutoPlayInterval) {
+                clearInterval(resultAutoPlayInterval);
+            }
+        }
+
+        // Initialize results slider when it's visible
+        const resultSliderObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    showResultSlide(1);
+                    startResultAutoPlay();
+                    resultSliderObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1 });
+
+        const resultSliderElement = document.getElementById('resultSliderContainer');
+        if (resultSliderElement) {
+            resultSliderObserver.observe(resultSliderElement);
+            
+            // Pause autoplay on hover
+            const resultSlider = resultSliderElement.closest('.image-slider');
+            if (resultSlider) {
+                resultSlider.addEventListener('mouseenter', stopResultAutoPlay);
+                resultSlider.addEventListener('mouseleave', startResultAutoPlay);
+            }
+        }
+    </script>
+</body>
+</html>
