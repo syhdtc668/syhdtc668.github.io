@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/svg+xml" href="https://syhdtc.top/path.svg">
+    <link rel="icon" type="image/svg+xml" href="assets/path.svg">
     <title>Skypilot</title>
     <style>
         * {
@@ -714,8 +714,9 @@
                 <div class="image-slider">
                     <button class="slider-btn prev" onclick="changeSlide(-1)" id="prevBtn">‹</button>
                     <div class="slider-container" id="sliderContainer">
-                        <img class="slider-image" src="https://syhdtc.top/framework.svg" alt="Skypilot Framework" data-caption="The workflow of Skypilot.">
-                        <img class="slider-image" src="https://syhdtc.top/mcts.svg" alt="MCTS" data-caption="Monte Carlo Tree Search process for LLM-based trajectory generation.">
+                        <img class="slider-image" src="assets/scenario.svg" alt="AAV coverage search task" data-caption="Radar maps and human instructions guide AAV coverage search." loading="lazy" decoding="async">
+                        <img class="slider-image" src="assets/overall_framework.svg" alt="Overall framework of Skypilot" data-caption="Skypilot combines MCTS data generation, LLM fine-tuning, and deployment." loading="lazy" decoding="async">
+                        <img class="slider-image" src="assets/mcts_implement.svg" alt="MCTS trajectory generation process" data-caption="MCTS generates trajectories through selection, expansion, simulation, and back-propagation." loading="lazy" decoding="async">
                     </div>
                     <button class="slider-btn next" onclick="changeSlide(1)" id="nextBtn">›</button>
                 </div>
@@ -724,13 +725,14 @@
                 <div class="slider-dots" id="sliderDots">
                     <span class="dot active" onclick="currentSlide(1)"></span>
                     <span class="dot" onclick="currentSlide(2)"></span>
+                    <span class="dot" onclick="currentSlide(3)"></span>
                 </div>
                 
                 
             <div class="figure-caption">
-                <strong>Figure <span id="methodFigureNum">1</span>:</strong> <span id="slideCaption">The workflow of Skypilot.</span>
+                <strong>Figure <span id="methodFigureNum">1</span>:</strong> <span id="slideCaption">Radar maps and human instructions guide AAV coverage search.</span>
                 <span style="float: right; color: var(--gray);">
-                    <span id="currentSlideNum">1</span> / <span id="totalSlides">2</span>
+                    <span id="currentSlideNum">1</span> / <span id="totalSlides">3</span>
                 </span>
             </div>
 
@@ -769,9 +771,13 @@
                 <div class="image-slider">
                     <button class="slider-btn prev" onclick="changeResultSlide(-1)" id="resultPrevBtn">‹</button>
                     <div class="slider-container" id="resultSliderContainer">
-                        <img class="slider-image" src="https://syhdtc.top/indoor.svg" alt="Indoor Experiment" data-caption=" Indoor coverage search experiments.">
-                        <img class="slider-image" src="https://syhdtc.top/outdoor.svg" alt="Outdoor Experiment" data-caption=" Outdoor coverage search experiments.">
-                        <img class="slider-image" src="https://syhdtc.top/ablation.svg" alt="Ablation Experiment" data-caption=" Ablation study results of different LLM-based planners in dense obstacle environments.">
+                        <img class="slider-image" src="assets/learning_curve.svg" alt="Training curves of LLM backbones" data-caption="Training curves of LLM backbones on the Skypilot dataset." loading="lazy" decoding="async">
+                        <img class="slider-image" src="assets/ablation.svg" alt="Ablation study of Skypilot" data-caption="Ablation results for coverage, redundancy, success, and inference latency." loading="lazy" decoding="async">
+                        <img class="slider-image" src="assets/exploration_constant_sensitivity.svg" alt="MCTS exploration sensitivity" data-caption="Sensitivity to MCTS branching and rollout budgets." loading="lazy" decoding="async">
+                        <img class="slider-image" src="assets/action_policy_sensitivity.svg" alt="MCTS action policy sensitivity" data-caption="Sensitivity to MCTS action-selection strategies." loading="lazy" decoding="async">
+                        <img class="slider-image" src="assets/indoor_experiments.svg" alt="Indoor AAV coverage experiments" data-caption="Indoor coverage flights across two obstacle layouts." loading="lazy" decoding="async">
+                        <img class="slider-image" src="assets/outdoor_settings.svg" alt="Outdoor AAV experimental platform" data-caption="Outdoor AAV platform and language-enabled ground station." loading="lazy" decoding="async">
+                        <img class="slider-image" src="assets/outdoor_experiments.svg" alt="Outdoor AAV coverage missions" data-caption="Outdoor coverage missions with autonomous and human-guided tasks." loading="lazy" decoding="async">
                     </div>
                     <button class="slider-btn next" onclick="changeResultSlide(1)" id="resultNextBtn">›</button>
                 </div>
@@ -780,13 +786,17 @@
                     <span class="dot active" onclick="currentResultSlide(1)"></span>
                     <span class="dot" onclick="currentResultSlide(2)"></span>
                     <span class="dot" onclick="currentResultSlide(3)"></span>
+                    <span class="dot" onclick="currentResultSlide(4)"></span>
+                    <span class="dot" onclick="currentResultSlide(5)"></span>
+                    <span class="dot" onclick="currentResultSlide(6)"></span>
+                    <span class="dot" onclick="currentResultSlide(7)"></span>
                 </div>
                 
 
                 <div class="figure-caption">
-                    <strong>Figure <span id="resultFigureNum">1</span>:</strong> <span id="resultSlideCaption">Indoor coverage search experiments.</span>
+                    <strong>Figure <span id="resultFigureNum">4</span>:</strong> <span id="resultSlideCaption">Training curves of LLM backbones on the Skypilot dataset.</span>
                     <span style="float: right; color: var(--gray);">
-                        <span id="currentResultSlideNum">1</span> / <span id="totalResultSlides">3</span>
+                        <span id="currentResultSlideNum">1</span> / <span id="totalResultSlides">7</span>
                     </span>
                 </div>
 
@@ -912,7 +922,7 @@
             isSliding = true;
             const container = document.getElementById('sliderContainer');
             const slides = container?.getElementsByClassName('slider-image');
-            const dots = document.getElementsByClassName('dot');
+            const dots = document.getElementById('sliderDots')?.getElementsByClassName('dot');
             const thumbnails = document.getElementsByClassName('thumbnail');
             const totalSlidesEl = document.getElementById('totalSlides');
             const currentSlideNumEl = document.getElementById('currentSlideNum');
@@ -943,11 +953,13 @@
             }
             
             // Update dots
-            for (let i = 0; i < dots.length; i++) {
-                dots[i].classList.remove('active');
-            }
-            if (dots[slideIndex - 1]) {
-                dots[slideIndex - 1].classList.add('active');
+            if (dots) {
+                for (let i = 0; i < dots.length; i++) {
+                    dots[i].classList.remove('active');
+                }
+                if (dots[slideIndex - 1]) {
+                    dots[slideIndex - 1].classList.add('active');
+                }
             }
             
 
@@ -1150,7 +1162,7 @@
 
             const figureNumEl = document.getElementById('resultFigureNum');
             if (figureNumEl) {
-                figureNumEl.textContent = resultSlideIndex;
+                figureNumEl.textContent = resultSlideIndex + 3;
             }
             
             // Update slide counter
