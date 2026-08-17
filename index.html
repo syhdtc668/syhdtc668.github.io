@@ -687,12 +687,11 @@
             <div class="abstract-card card">
                 <p>
                     Autonomous aerial vehicles (AAVs) have played a pivotal role in coverage operations and search missions. Recent advances in large language models (LLMs) offer promising opportunities to augment AAV intelligence. These advances help address complex challenges like area coverage optimization, dynamic path planning, and adaptive decision-making.
-                    However, the absence of physical grounding in LLMs leads to hallucination and reproducibility problems in spatial reasoning and decision-making.
-                    To tackle these issues, we present Skypilot, an LLM-enhanced two-stage framework that grounds language models in physical reality by integrating monte carlo tree search (MCTS). In the first stage, we introduce a diversified action space that encompasses generate, regenerate, fine-tune, and evaluate operations, coupled with physics-informed reward functions to ensure trajectory feasibility. In the second stage, we fine-tune Qwen3-4B on 23,000 MCTS-generated samples, achieving substantial inference acceleration while maintaining solution quality. Extensive
-                    numerical simulations and real-world flight experiments validate the efficiency and superiority of our proposed approach.
+                    However, the absence of explicit task-level constraints in standard LLMs often leads to hallucination and reproducibility problems in spatial reasoning and decision-making.
+                    To tackle these issues, we present Skypilot, an LLM-enhanced two-stage framework that integrates structured constraint-guided search through Monte Carlo Tree Search (MCTS). In the first stage, we introduce a diversified action space that encompasses generate, regenerate, fine-tune, and evaluate operations, coupled with constraint-aware reward functions to ensure trajectory feasibility. In the second stage, we fine-tune Qwen3-4B on 23,000 MCTS-generated samples, achieving substantial inference acceleration while maintaining solution quality. Extensive numerical simulations and real-world flight experiments validate the efficiency and robustness of our proposed approach. Detailed information and experimental results are accessible at <a href="https://syhdtc668.github.io/">https://syhdtc668.github.io/</a>.
                 </p>
                 <p>
-                    <strong>Keywords:</strong> Coverage search, LLM, Monte carlo tree search, Physical grounding.
+                    <strong>Keywords:</strong> AAV, Coverage search, LLM, Monte carlo tree search, Task-level constraints.
                 </p>
             </div>
 
